@@ -4805,7 +4805,9 @@ class OpenAIHandlerMixin:
         if self.config.hooks:
             from headroom.hooks import CompressContext, collect_protected
 
-            _hook_ctx = CompressContext(model=model, provider="openai")
+            _hook_ctx = CompressContext(
+                model=model, user_query=extract_user_query(messages), provider="openai"
+            )
             _hook_stage = "pre_compress"
             try:
                 messages = self.config.hooks.pre_compress(messages, _hook_ctx)
@@ -5274,6 +5276,7 @@ class OpenAIHandlerMixin:
                         transforms_applied=transforms_applied,
                         model=model,
                         provider="openai",
+                        user_query=_hook_ctx.user_query,
                     )
                 )
             except Exception as e:
